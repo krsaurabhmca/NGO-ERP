@@ -201,7 +201,7 @@ INSERT IGNORE INTO settings (key_name, key_value, group_name) VALUES
 ('ngo_address', '123 Charity Lane, Mumbai, India', 'organization'),
 ('ngo_website', 'https://www.ngohelp.org', 'organization'),
 ('timezone', 'Asia/Kolkata', 'localization'),
-(''₹'', '₹', 'localization'),
+('currency_symbol', '₹', 'localization'),
 ('currency_code', 'INR', 'localization'),
 ('smtp_host', '', 'smtp'),
 ('smtp_port', '587', 'smtp'),
@@ -367,8 +367,8 @@ ALTER TABLE cms_pages
 ADD COLUMN image VARCHAR(255) AFTER title;
 
 
--- Add 'slider' to cms_media category ENUM
-ALTER TABLE cms_media MODIFY COLUMN category ENUM('gallery', 'certificate', 'achievement', 'slider') NOT NULL;
+-- Add 'slider' and 'document' to cms_media category ENUM
+ALTER TABLE cms_media MODIFY COLUMN category ENUM('slider', 'gallery', 'certificate', 'achievement', 'document') NOT NULL DEFAULT 'gallery';
 
 -- Add status column to cms_media
 ALTER TABLE cms_media ADD COLUMN status ENUM('active', 'inactive') DEFAULT 'active' AFTER file_path;
@@ -980,6 +980,20 @@ SQL;
                 $hashedPass = password_hash($adminPass, PASSWORD_DEFAULT);
                 $pdo->prepare("UPDATE users SET email = ?, password = ? WHERE id = 1")->execute([$adminEmail, $hashedPass]);
 
+                $demoLoaded = false;
+                if (!empty($_POST['load_demo_data'])) {
+                    $dbManagerFile = __DIR__ . '/app/helpers/DatabaseManager.php';
+                    if (file_exists($dbManagerFile)) {
+                        require_once $dbManagerFile;
+                        \App\Helpers\DatabaseManager::seedDemoData($pdo, [
+                            'reset_before_seed' => false,
+                            'admin_user_id' => 1,
+                            'preserve_settings' => true,
+                        ]);
+                        $demoLoaded = true;
+                    }
+                }
+
                 // Create .env file
                 $appKey = bin2hex(random_bytes(16));
                 $envContent = "APP_NAME=\"NGO Management System\"\n";
@@ -999,7 +1013,9 @@ SQL;
                     );
                 }
 
-                $success = "System setup completed successfully. You may now log in to the admin dashboard.";
+                $success = $demoLoaded
+                    ? "System setup and meaningful demo data installation completed successfully. You may now log in to the admin dashboard."
+                    : "System setup completed successfully. You may now log in to the admin dashboard.";
                 $baseUrl = $db['app_url'];
                 unset($_SESSION['install_db']);
                 $step = 3;
@@ -1326,6 +1342,16 @@ SQL;
                                 onclick="togglePass('admin_pass_confirm', this)">Show</button>
                         </div>
                         <div class="field-error" id="err_admin_pass_confirm">Passwords do not match</div>
+                    </div>
+
+                    <div class="form-group" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px;">
+                        <label style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 0; cursor: pointer;">
+                            <input type="checkbox" name="load_demo_data" value="1" style="margin-top: 3px; width: 16px; height: 16px; flex-shrink: 0;">
+                            <span>
+                                <strong style="display: block; color: #0f172a; font-size: 13px;">Load Meaningful Demo Data</strong>
+                                <span style="display: block; color: #64748b; font-size: 12px; font-weight: 400;">Populate sample NGO projects, campaigns, donations, expenses, members, donors, beneficiaries, news, careers, and CMS media.</span>
+                            </span>
+                        </label>
                     </div>
 
                     <div style="margin-top: 24px;">

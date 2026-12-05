@@ -231,6 +231,11 @@ class PdfGenerator
         ];
     }
 
+    public function getBytes(): string
+    {
+        return $this->buildPdf();
+    }
+
     public function output($filename)
     {
         $pdf = $this->buildPdf();

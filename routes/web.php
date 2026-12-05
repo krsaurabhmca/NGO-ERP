@@ -212,6 +212,10 @@ $router->add('GET', '/admin/settings/radio', [App\Controllers\SettingsController
 $router->add('GET', '/admin/settings/update', [App\Controllers\SystemUpdateController::class, 'index']);
 $router->add('POST', '/admin/settings/update/run', [App\Controllers\SystemUpdateController::class, 'update']);
 
+$router->add('GET', '/admin/settings/database', [App\Controllers\DatabaseToolsController::class, 'index']);
+$router->add('POST', '/admin/settings/database/demo', [App\Controllers\DatabaseToolsController::class, 'seedDemo']);
+$router->add('POST', '/admin/settings/database/reset', [App\Controllers\DatabaseToolsController::class, 'reset']);
+
 $router->add('GET', '/admin/settings/smtp', [App\Controllers\SettingsController::class, 'smtp']);
 $router->add('POST', '/admin/settings/smtp', [App\Controllers\SettingsController::class, 'update']);
 $router->add('POST', '/admin/settings/smtp/test', [App\Controllers\SettingsController::class, 'testSmtp']);

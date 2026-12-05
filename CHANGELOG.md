@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.6] - 2026-12-05
+
+### Added
+- Added Super Admin **Database & Demo Data** management page (`/admin/settings/database`) with live record counts across 16 tables, accessible from the Settings sidebar.
+- Added **Reset Database** tool (`DatabaseManager::resetDatabase`) with `RESET` confirmation text and administrator password verification, resetting operational tables cleanly while preserving the active Super Admin account and optionally preserving Organization, SMTP, and Payment Gateway settings.
+- Added **Load Meaningful Demo Data** option (`DatabaseManager::seedDemoData`) both in Admin Settings and on Step 2 of `install.php`, populating cohesive NGO data for *Asha Kiran Welfare Foundation* across projects, campaigns, donations, expenses, members, donors, beneficiaries, news, notices, careers, job applications, partners, inquiries, and CMS media (including generated SVG visuals and PDF compliance documents).
+
+### Fixed
+- Fixed SQL syntax error (`(''₹'', '₹', 'localization')` -> `('currency_symbol', '₹', 'localization')`) in `install.php`.
+- Updated `cms_media.category` `ENUM` in `install.php` to include `'document'` for Legal Documents support on fresh installations.
+- Added `PdfGenerator::getBytes()` to retrieve generated PDF bytes without emitting HTTP response headers during server-side file generation.
+
+### Removed
+- Removed unused root debug/metadata files (`.DS_Store`, `check_slider.php`, `generate_html.php`, `output.html`), unused models (`SuccessStory`, `Testimonial`), unused views (`admin/finance/index.php`, `member/layouts/*`), and unreferenced frontend assets (`bootstrap.bundle.min.js`, unused `.ttf` fonts).
+
 ## [1.2.5] - 2026-10-16
 
 ### Fixed
