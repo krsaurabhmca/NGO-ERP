@@ -393,6 +393,7 @@ class DatabaseManager
             ['ngo_phone', '+91 98765 43210', 'organization'],
             ['ngo_address', '123 Charity Lane, Mumbai, India', 'organization'],
             ['ngo_website', 'https://www.ngohelp.org', 'organization'],
+            ['github_repo_url', 'https://github.com/krsaurabhmca/NGO-ERP.git', 'organization'],
             ['ngo_logo', '', 'organization'],
             ['ngo_favicon', '', 'organization'],
             ['ngo_signature', '', 'organization'],

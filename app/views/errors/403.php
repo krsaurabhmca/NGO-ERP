@@ -18,7 +18,7 @@
     <div class="container">
         <h1>403</h1>
         <h2>Access Forbidden</h2>
-        <p>You do not have permission to access this resource.</p>
+        <p><?php echo !empty($message) ? htmlspecialchars($message, ENT_QUOTES, 'UTF-8') : 'You do not have permission to access this resource.'; ?></p>
         <a href="<?php echo defined('BASE_URL') ? BASE_URL : '/'; ?>">Go Home</a>
     </div>
 </body>

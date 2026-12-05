@@ -55,9 +55,13 @@
                         <div class="card-body">
                             <?php if (empty($repoUrl)): ?>
                                 <div class="alert alert-warning">
-                                    GitHub Repository URL is not configured. Please set it in <a href="<?php echo url('admin/settings/organization#tab-settings'); ?>">Organization Settings</a>.
+                                    GitHub Repository URL is not configured. Please set it in <a href="<?php echo url('admin/settings/organization#tab-system-update'); ?>">Organization Settings</a>.
                                 </div>
                             <?php else: ?>
+                                <?php
+                                    $latestVer = $latestRelease ? trim($latestRelease['tag_name'], 'v') : null;
+                                    $isOutdated = ($latestVer !== null) && version_compare($currentVersion, $latestVer, '<');
+                                ?>
                                 <div class="mb-3">
                                     <strong>Configured Repository:</strong> <a href="<?php echo e($repoUrl); ?>" target="_blank"><?php echo e($repoUrl); ?></a>
                                 </div>
@@ -110,11 +114,6 @@
                                 </div>
                                 
                                 <?php if ($latestRelease): ?>
-                                    <?php 
-                                        $latestVer = trim($latestRelease['tag_name'], 'v');
-                                        $isOutdated = version_compare($currentVersion, $latestVer, '<');
-                                    ?>
-                                    
                                     <div class="mt-5">
                                         <?php if ($isOutdated): ?>
                                             <div class="alert alert-warning shadow-sm" role="alert">
@@ -214,6 +213,12 @@
                                 <?php else: ?>
                                     <div class="mt-5 text-center">
                                         <p class="text-muted">Could not fetch the latest release information. Please check your GitHub repository URL.</p>
+                                        <?php if (!empty($fetchError)): ?>
+                                            <div class="alert alert-danger d-inline-block text-start small mb-3">
+                                                <strong>Details:</strong> <?php echo e($fetchError); ?>
+                                            </div>
+                                            <br>
+                                        <?php endif; ?>
                                         <a href="<?php echo url('admin/settings/update'); ?>" class="btn btn-primary shadow-sm">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></svg>
                                             Check for Updates

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.7] - 2026-12-05
+
+### Fixed
+- Fixed GitHub update detection and ZIP downloads in `SystemUpdateController` when `php.ini`'s `curl.cainfo` points to a missing CA bundle path, added cache-busting and GitHub Contents API fallback, surfaced fetch error details, and parsed live `CHANGELOG.md` release notes.
+- Fixed `$isOutdated` evaluation order and Organization Settings link (`#tab-system-update`) in `app/views/admin/settings/update.php`.
+- Fixed false `403 Access Forbidden` errors on `/admin/dashboard` by syncing session `role_id` with active database user/role state in `Controller::checkModuleAccess()`, redirecting users without explicit `Dashboard` access to their first permitted module, and rendering contextual messages in `errors/403.php`.
+- Hardened Super Admin credential assignment in `install.php` when pre-existing `roles` or `users` rows are present, and seeded default `github_repo_url` in `DatabaseManager::seedDefaultSettings()`.
+
 ## [1.2.6] - 2026-12-05
 
 ### Added

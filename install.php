@@ -976,9 +976,18 @@ UPDATE cms_media SET status = 'active' WHERE status IS NULL OR status = '';
 SQL;
                 $pdo->exec($sql);
 
-                // Update Admin credentials
+                // Update or create Super Admin credentials cleanly regardless of pre-existing IDs
+                $superRoleId = (int) ($pdo->query("SELECT id FROM roles WHERE name = 'Super Admin' ORDER BY id ASC LIMIT 1")->fetchColumn() ?: 1);
                 $hashedPass = password_hash($adminPass, PASSWORD_DEFAULT);
-                $pdo->prepare("UPDATE users SET email = ?, password = ? WHERE id = 1")->execute([$adminEmail, $hashedPass]);
+                $firstUserId = $pdo->query("SELECT id FROM users ORDER BY id ASC LIMIT 1")->fetchColumn();
+                if ($firstUserId) {
+                    $pdo->prepare("UPDATE users SET role_id = ?, email = ?, password = ?, status = 'active' WHERE id = ?")
+                        ->execute([$superRoleId, $adminEmail, $hashedPass, $firstUserId]);
+                } else {
+                    $uuid = vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex(random_bytes(16)), 4));
+                    $pdo->prepare("INSERT INTO users (uuid, role_id, name, email, password, status, created_at) VALUES (?, ?, 'Super Admin', ?, ?, 'active', NOW())")
+                        ->execute([$uuid, $superRoleId, $adminEmail, $hashedPass]);
+                }
 
                 $demoLoaded = false;
                 if (!empty($_POST['load_demo_data'])) {
